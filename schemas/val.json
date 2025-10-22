@@ -1,0 +1,129 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Mock LIXI2 VAL (Valuation) Transaction v1.0",
+  "description": "A comprehensive mock schema defining the entire valuation transaction, including both the bank's request and the valuer's response. Aligned with Australian lending standards for hackathon use.",
+  "type": "object",
+  "properties": {
+    "ValuationRequest": {
+      "description": "The message sent FROM the lender TO the valuation firm/agent to order a property valuation.",
+      "type": "object",
+      "properties": {
+        "RequestHeader": {
+          "type": "object",
+          "properties": {
+            "ValuationRequestID": { "type": "string", "description": "Unique identifier for this specific valuation request." },
+            "SubmissionID": { "type": "string", "description": "The master application ID this valuation is for, linking it back to the CAL." },
+            "RequestDateTime": { "type": "string", "format": "date-time" }
+          },
+          "required": ["ValuationRequestID", "SubmissionID"]
+        },
+        "PropertyToValue": {
+          "type": "object",
+          "description": "The full address and legal description of the property that needs to be valued.",
+          "properties": {
+            "Street": { "type": "string" },
+            "Suburb": { "type": "string" },
+            "State": { "type": "string", "enum": ["NSW", "VIC", "QLD", "WA", "SA", "TAS", "ACT", "NT"] },
+            "Postcode": { "type": "string" },
+            "LegalDescription": { "type": "string", "description": "e.g., Lot 123 on Deposited Plan 456789." }
+          },
+          "required": ["Street", "Suburb", "State", "Postcode"]
+        },
+        "ValuationInstructions": {
+          "type": "object",
+          "description": "Specific instructions for the valuer.",
+          "properties": {
+            "ValuationTypeRequired": {
+              "type": "string",
+              "enum": ["FullInspection", "Kerbside", "Desktop", "AutomatedValuationModel_AVM"],
+              "description": "The level of detail required. 'FullInspection' is a physical site visit."
+            },
+            "RequiredByDate": { "type": "string", "format": "date", "description": "The date by which the bank needs the report." }
+          },
+          "required": ["ValuationTypeRequired"]
+        },
+        "AccessContact": {
+          "type": "object",
+          "description": "Details of the person the valuer needs to contact to arrange access to the property (e.g., real estate agent).",
+          "properties": {
+            "ContactName": { "type": "string" },
+            "ContactRole": { "type": "string", "enum": ["RealEstateAgent", "Vendor", "Tenant"] },
+            "PhoneNumber": { "type": "string" }
+          }
+        },
+        "LoanContext": {
+          "type": "object",
+          "description": "Contextual information from the loan application to assist the valuer.",
+          "properties": {
+            "PurchasePrice": { "type": "number", "description": "The contract price if it's a purchase." },
+            "BorrowerEstimatedValue": { "type": "number", "description": "The value estimated by the borrower if it's a refinance." }
+          }
+        }
+      },
+      "required": ["RequestHeader", "PropertyToValue", "ValuationInstructions"]
+    },
+    "ValuationResponse": {
+      "description": "The detailed valuation report sent FROM the valuer TO the lender.",
+      "type": ["object", "null"],
+      "properties": {
+        "ResponseHeader": {
+          "type": "object",
+          "properties": {
+            "ValuationRequestID": { "type": "string", "description": "The ID from the original request, used for matching." },
+            "ReportReferenceID": { "type": "string", "description": "The valuer's internal reference number for this report." },
+            "CompletionDateTime": { "type": "string", "format": "date-time" }
+          },
+          "required": ["ValuationRequestID", "ReportReferenceID"]
+        },
+        "ValuationOutcome": {
+          "type": "object",
+          "description": "The core findings of the valuation.",
+          "properties": {
+            "MarketValue": { "type": "number", "description": "The valuer's final assessment of the property's market value." },
+            "ValuationDate": { "type": "string", "format": "date", "description": "The effective date of this valuation." },
+            "ValuerName": { "type": "string" },
+            "ValuationFirm": { "type": "string" }
+          },
+          "required": ["MarketValue", "ValuationDate"]
+        },
+        "PropertyAssessment": {
+          "type": "object",
+          "description": "Confirmed details and condition of the property from the inspection.",
+          "properties": {
+            "PropertyType": { "type": "string", "enum": ["House", "Townhouse", "Unit_Apartment", "VacantLand"] },
+            "LandAreaSquareMetres": { "type": "number" },
+            "Bedrooms": { "type": "integer" },
+            "Bathrooms": { "type": "integer" },
+            "ParkingSpaces": { "type": "integer" },
+            "OverallCondition": { "type": "string", "enum": ["Excellent", "Good", "Average", "Fair", "Poor"] },
+            "Construction": { "type": "string", "description": "e.g., 'Brick Veneer with Tile Roof'." }
+          }
+        },
+        "ComparableSales": {
+          "type": "array",
+          "description": "A list of 3-5 recent sales of similar properties used to justify the valuation.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "PropertyAddress": { "type": "string" },
+              "SaleDate": { "type": "string", "format": "date" },
+              "SalePrice": { "type": "number" }
+            }
+          }
+        },
+        "RiskAnalysis": {
+          "type": "object",
+          "description": "A section for the valuer to flag any adverse findings that could affect the lender's decision.",
+          "properties": {
+            "InFloodZone": { "type": "boolean" },
+            "InBushfireZone": { "type": "boolean" },
+            "EvidenceOfStructuralIssues": { "type": "boolean" },
+            "ZoningIssues": { "type": "boolean" },
+            "GeneralComments": { "type": "string", "description": "A free-text field for the valuer's summary and any other important notes (e.g., 'High-voltage power lines nearby', 'Property is in original, unrenovated condition')." }
+          }
+        }
+      },
+      "required": ["ResponseHeader", "ValuationOutcome", "PropertyAssessment"]
+    }
+  }
+}

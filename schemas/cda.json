@@ -1,0 +1,216 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Mock LIXI2 CDA (Credit Decision Advice) v1.0",
+  "description": "A mock schema representing the lender's decision advice on a mortgage application, aligned with Australian lending standards. Used to simulate the output of the Decisioning Agent.",
+  "type": "object",
+  "properties": {
+    "DecisionHeader": {
+      "description": "Metadata about this decision advice.",
+      "type": "object",
+      "properties": {
+        "DecisionID": {
+          "type": "string",
+          "description": "Unique identifier for this decision advice."
+        },
+        "SubmissionID": {
+          "type": "string",
+          "description": "Links back to the original CAL application submission ID."
+        },
+        "DecisionDateTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of when the decision was made."
+        },
+        "DecisionSource": {
+          "type": "string",
+          "description": "System or agent that made the final decision (e.g., 'CreditRiskAgent', 'UnderwritingSystem_v3')."
+        }
+      },
+      "required": [
+        "DecisionID",
+        "SubmissionID",
+        "DecisionDateTime"
+      ]
+    },
+    "DecisionOutcome": {
+      "description": "The overall outcome of the credit assessment.",
+      "type": "string",
+      "enum": [
+        "Approved",
+        "ConditionallyApproved",
+        "Declined",
+        "ReferToUnderwriter"
+      ]
+    },
+    "ApprovedTerms": {
+      "description": "Details of the loan terms if approved or conditionally approved. Null if declined.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "ApprovedLoanAmount": {
+          "type": "number",
+          "description": "The final approved loan amount."
+        },
+        "ApprovedLoanTermYears": {
+          "type": "integer",
+          "description": "The final approved loan term."
+        },
+        "InterestRate": {
+          "type": "number",
+          "description": "The interest rate offered (as a percentage, e.g., 6.25)."
+        },
+        "RateType": {
+          "type": "string",
+          "enum": [
+            "Variable",
+            "Fixed"
+          ],
+          "description": "The type of interest rate offered."
+        },
+        "FixedRateTermYears": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Number of years the rate is fixed for, if RateType is Fixed."
+        },
+        "RepaymentType": {
+          "type": "string",
+          "enum": [
+            "PrincipalAndInterest",
+            "InterestOnly"
+          ]
+        },
+        "EstimatedMonthlyRepayment": {
+          "type": "number",
+          "description": "Calculated estimated monthly repayment based on approved terms."
+        },
+        "LMIDetails": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "Details if Lenders Mortgage Insurance is required and approved.",
+          "properties": {
+            "LMIAmount": {
+              "type": "number",
+              "description": "The premium amount to be added to the loan or paid upfront."
+            },
+            "Insurer": {
+              "type": "string",
+              "description": "Name of the LMI provider (e.g., Helia, QBE)."
+            }
+          }
+        }
+      }
+    },
+    "Conditions": {
+      "description": "List of conditions that must be met for the loan to proceed (applicable for ConditionallyApproved).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ConditionID": {
+            "type": "string",
+            "description": "A unique code for the condition type."
+          },
+          "ConditionCategory": {
+            "type": "string",
+            "enum": [
+              "IncomeVerification",
+              "AssetVerification",
+              "LiabilityPayout",
+              "PropertyValuation",
+              "LMI",
+              "Other"
+            ],
+            "description": "General category of the condition."
+          },
+          "Description": {
+            "type": "string",
+            "description": "A clear, human-readable description of what is required (e.g., 'Provide final payslip showing salary credit', 'Evidence of closure for Latitude personal loan')."
+          },
+          "Status": {
+            "type": "string",
+            "enum": [
+              "Outstanding",
+              "Satisfied"
+            ],
+            "default": "Outstanding"
+          }
+        }
+      }
+    },
+    "DeclineReasons": {
+      "description": "List of reasons if the application outcome is Declined.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ReasonCode": {
+            "type": "string",
+            "description": "A lender-specific code for the decline reason."
+          },
+          "Description": {
+            "type": "string",
+            "description": "A human-readable explanation (e.g., 'Serviceability insufficient based on declared income and expenses', 'Credit history does not meet policy requirements', 'Property valuation lower than required')."
+          }
+        }
+      }
+    },
+    "AssessmentSummary": {
+      "description": "Key metrics and findings from the assessment process.",
+      "type": "object",
+      "properties": {
+        "CalculatedLVR": {
+          "type": "number",
+          "description": "Loan to Value Ratio calculated based on final loan amount and property value (as a percentage, e.g., 88.5)."
+        },
+        "CalculatedDTI": {
+          "type": "number",
+          "description": "Debt to Income ratio calculated."
+        },
+        "ServiceabilityResult": {
+          "type": "string",
+          "enum": [
+            "Pass",
+            "Fail",
+            "Marginal"
+          ],
+          "description": "Outcome of the affordability calculation."
+        },
+        "NetSurplusIncome": {
+          "type": "number",
+          "description": "Calculated monthly income remaining after all debts and living expenses (based on lender's assessment)."
+        },
+        "ValuationDetails": {
+          "type": "object",
+          "description": "Summary of the property valuation used in the decision.",
+          "properties": {
+            "ValuationAmount": {
+              "type": "number"
+            },
+            "ValuationDate": {
+              "type": "string",
+              "format": "date"
+            },
+            "Valuer": {
+              "type": "string",
+              "description": "Name of the valuation firm or source."
+            }
+          }
+        }
+      }
+    },
+    "NextSteps": {
+      "description": "Guidance for the broker or employee on what happens next.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "DecisionHeader",
+    "DecisionOutcome"
+  ]
+}

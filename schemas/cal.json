@@ -1,0 +1,192 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Mock LIXI2 CAL (Credit Application Lending) v2.0",
+  "description": "A comprehensive, mock schema representing a digital mortgage application, aligned with Australian lending standards. Designed for hackathon use to simulate a real-world LIXI2 CAL message.",
+  "type": "object",
+  "properties": {
+    "ApplicationDetails": {
+      "description": "Metadata about the loan application itself.",
+      "type": "object",
+      "properties": {
+        "SubmissionID": { "type": "string", "description": "Unique identifier for this application submission." },
+        "SubmissionDateTime": { "type": "string", "format": "date-time", "description": "Timestamp of when the application was submitted." },
+        "ApplicationChannel": { "type": "string", "enum": ["Broker", "Direct_Branch", "Direct_Online"], "description": "The channel through which the application was submitted." },
+        "BrokerReferenceID": { "type": "string", "description": "The broker's internal reference number for the application, if applicable." }
+      },
+      "required": ["SubmissionID", "SubmissionDateTime", "ApplicationChannel"]
+    },
+    "Applicants": {
+      "description": "An array of all individuals applying for the loan.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ApplicantID": { "type": "string", "description": "A unique ID to link this applicant to their income, assets, etc." },
+          "PersonalDetails": {
+            "type": "object",
+            "properties": {
+              "Title": { "type": "string", "enum": ["Mr", "Mrs", "Miss", "Ms", "Dr"] },
+              "FirstName": { "type": "string" },
+              "MiddleName": { "type": "string" },
+              "LastName": { "type": "string" },
+              "DateOfBirth": { "type": "string", "format": "date" },
+              "MaritalStatus": { "type": "string", "enum": ["Single", "Married", "DeFacto", "Divorced", "Widowed"] },
+              "NumberOfDependents": { "type": "integer", "minimum": 0 }
+            }
+          },
+          "ContactDetails": {
+            "type": "object",
+            "properties": {
+              "MobilePhone": { "type": "string" },
+              "HomePhone": { "type": "string" },
+              "EmailAddress": { "type": "string", "format": "email" }
+            }
+          },
+          "AddressHistory": {
+            "type": "array",
+            "description": "List of addresses for the last 3 years, starting with the current.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "Street": { "type": "string" },
+                "Suburb": { "type": "string" },
+                "State": { "type": "string", "enum": ["NSW", "VIC", "QLD", "WA", "SA", "TAS", "ACT", "NT"] },
+                "Postcode": { "type": "string" },
+                "ResidencyStatus": { "type": "string", "enum": ["Renting", "OwnsOutright", "OwnsWithMortgage", "Boarding"] },
+                "YearsAtAddress": { "type": "number" }
+              }
+            }
+          },
+          "Identification": {
+            "type": "object",
+            "description": "Primary identification details.",
+            "properties": {
+              "DriversLicence": {
+                "type": "object",
+                "properties": {
+                  "LicenceNumber": { "type": "string" },
+                  "StateOfIssue": { "type": "string" },
+                  "ExpiryDate": { "type": "string", "format": "date" }
+                }
+              },
+              "Passport": {
+                "type": "object",
+                "properties": {
+                  "PassportNumber": { "type": "string" },
+                  "CountryOfIssue": { "type": "string" },
+                  "ExpiryDate": { "type": "string", "format": "date" }
+                }
+              }
+            }
+          }
+        },
+        "required": ["ApplicantID", "PersonalDetails", "ContactDetails"]
+      }
+    },
+    "Employment": {
+      "description": "Employment history for all applicants.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ApplicantID": { "type": "string", "description": "Links this employment record to a specific applicant." },
+          "EmployerName": { "type": "string" },
+          "ABN": { "type": "string", "description": "Australian Business Number of the employer." },
+          "EmploymentType": { "type": "string", "enum": ["FullTime", "PartTime", "Casual", "Contract", "SelfEmployed"] },
+          "Role": { "type": "string", "description": "The applicant's job title or role." },
+          "StartDate": { "type": "string", "format": "date" },
+          "Industry": { "type": "string", "description": "e.g., Healthcare, Technology, Construction." }
+        }
+      }
+    },
+    "Income": {
+      "description": "A detailed breakdown of all income sources for all applicants.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ApplicantID": { "type": "string", "description": "Links this income source to a specific applicant." },
+          "IncomeType": { "type": "string", "enum": ["BaseSalary_PAYG", "Overtime", "Commission", "Bonus", "SelfEmployed", "Rental", "GovernmentBenefits", "Investment"] },
+          "Amount": { "type": "number", "description": "The gross monetary value of the income." },
+          "Frequency": { "type": "string", "enum": ["Weekly", "Fortnightly", "Monthly", "Annually"], "description": "How often this income is received." }
+        }
+      }
+    },
+    "Assets": {
+      "description": "A list of all assets declared by the applicants.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "AssetType": { "type": "string", "enum": ["RealEstate", "Vehicle", "SavingsAccount", "TermDeposit", "Shares", "Superannuation", "Other"] },
+          "Description": { "type": "string", "description": "e.g., 'CBA Smart Access', '2022 Toyota RAV4', 'Investment Property at 123 Fake St'." },
+          "EstimatedValue": { "type": "number" }
+        }
+      }
+    },
+    "Liabilities": {
+      "description": "A list of all liabilities/debts declared by the applicants.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "LiabilityType": { "type": "string", "enum": ["Mortgage", "PersonalLoan", "CarLoan", "CreditCard", "HECS_HELP", "Other"] },
+          "Lender": { "type": "string", "description": "The financial institution the debt is with." },
+          "Balance": { "type": "number", "description": "The outstanding amount owing." },
+          "RepaymentAmount": { "type": "number", "description": "The amount of the regular repayment." },
+          "RepaymentFrequency": { "type": "string", "enum": ["Weekly", "Fortnightly", "Monthly"] },
+          "Limit": { "type": "number", "description": "The credit limit, applicable for credit cards and lines of credit." }
+        }
+      }
+    },
+    "MonthlyLivingExpenses": {
+      "description": "A breakdown of the applicants' declared monthly living expenses.",
+      "type": "object",
+      "properties": {
+        "Groceries": { "type": "number" },
+        "Utilities": { "type": "number", "description": "Electricity, Gas, Water, Internet, Phone." },
+        "Transport": { "type": "number", "description": "Fuel, Public Transport, Tolls." },
+        "Insurance": { "type": "number", "description": "Health, Home, Car insurance premiums." },
+        "Education": { "type": "number", "description": "School fees, childcare." },
+        "Entertainment": { "type": "number", "description": "Dining out, subscriptions, hobbies." },
+        "Other": { "type": "number" }
+      }
+    },
+    "LoanDetails": {
+      "description": "Details of the new loan being applied for.",
+      "type": "object",
+      "properties": {
+        "LoanAmount": { "type": "number", "description": "The total amount being borrowed." },
+        "LoanPurpose": { "type": "string", "enum": ["Purchase", "Refinance", "Construction", "EquityRelease"] },
+        "LoanTermYears": { "type": "integer", "description": "The desired term of the loan in years (e.g., 30)." },
+        "ProductType": { "type": "string", "enum": ["Variable", "Fixed", "Split", "InterestOnly"] },
+        "RepaymentType": { "type": "string", "enum": ["PrincipalAndInterest", "InterestOnly"] },
+        "FundsRequired": {
+          "type": "object",
+          "description": "Breakdown of how the loan funds will be used.",
+          "properties": {
+            "PurchasePrice": { "type": "number" },
+            "StampDuty": { "type": "number" },
+            "OtherCosts": { "type": "number" },
+            "PayoutExistingLoans": { "type": "number", "description": "Total amount to pay out for a refinance." }
+          }
+        }
+      }
+    },
+    "PropertyDetails": {
+      "description": "Details of the property being used as security for the loan.",
+      "type": "object",
+      "properties": {
+        "Street": { "type": "string" },
+        "Suburb": { "type": "string" },
+        "State": { "type": "string", "enum": ["NSW", "VIC", "QLD", "WA", "SA", "TAS", "ACT", "NT"] },
+        "Postcode": { "type": "string" },
+        "PropertyType": { "type": "string", "enum": ["House", "Townhouse", "Unit_Apartment", "VacantLand"] },
+        "PrimaryPurpose": { "type": "string", "enum": ["OwnerOccupied", "Investment"] },
+        "PurchasePrice": { "type": "number", "description": "If the loan purpose is 'Purchase'." },
+        "EstimatedValue": { "type": "number", "description": "If the loan purpose is 'Refinance'." }
+      }
+    }
+  },
+  "required": ["ApplicationDetails", "Applicants", "Income", "Assets", "Liabilities", "MonthlyLivingExpenses", "LoanDetails", "PropertyDetails"]
+}

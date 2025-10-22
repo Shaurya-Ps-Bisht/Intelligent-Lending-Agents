@@ -1,0 +1,125 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Mock LIXI2 LMI (Lenders Mortgage Insurance) Transaction v1.0",
+  "description": "A comprehensive mock schema defining the entire LMI transaction, including the lender's request for insurance and the insurer's response. Aligned with Australian lending standards for hackathon use.",
+  "type": "object",
+  "properties": {
+    "LMIRequest": {
+      "description": "The message sent FROM the lender TO the mortgage insurer to apply for an LMI policy for a high LVR loan.",
+      "type": "object",
+      "properties": {
+        "RequestHeader": {
+          "type": "object",
+          "properties": {
+            "LMIRequestID": { "type": "string", "description": "Unique identifier for this specific LMI request." },
+            "SubmissionID": { "type": "string", "description": "The master application ID this request is for, linking it back to the CAL." },
+            "RequestDateTime": { "type": "string", "format": "date-time" }
+          },
+          "required": ["LMIRequestID", "SubmissionID"]
+        },
+        "ApplicantSummary": {
+          "type": "array",
+          "description": "A summary of key details for all applicants relevant to the insurance risk assessment.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ApplicantID": { "type": "string" },
+              "DateOfBirth": { "type": "string", "format": "date" },
+              "EmploymentType": { "type": "string", "enum": ["FullTime", "PartTime", "Casual", "Contract", "SelfEmployed"] },
+              "TimeInCurrentJobYears": { "type": "number" },
+              "IsFirstHomeBuyer": { "type": "boolean" }
+            }
+          }
+        },
+        "FinancialSummary": {
+          "type": "object",
+          "description": "A consolidated view of the applicants' financial position, as verified by the lender.",
+          "properties": {
+            "TotalAnnualIncome": { "type": "number", "description": "Total verified gross annual income for all applicants." },
+            "TotalMonthlyLiabilities": { "type": "number", "description": "Total of all ongoing monthly debt repayments." },
+            "TotalMonthlyLivingExpenses": { "type": "number", "description": "The lender's final assessed figure for monthly living expenses." },
+            "FundsToComplete": {
+              "type": "object",
+              "description": "Breakdown of the source of funds for the deposit and costs.",
+              "properties": {
+                "GenuineSavings": { "type": "number", "description": "Amount coming from savings held for more than 3 months." },
+                "Gift": { "type": "number" },
+                "FirstHomeOwnerGrant": { "type": "number" },
+                "Other": { "type": "number" }
+              }
+            }
+          }
+        },
+        "LoanDetails": {
+          "type": "object",
+          "description": "The specifics of the loan for which insurance is being requested.",
+          "properties": {
+            "LoanAmount": { "type": "number" },
+            "LoanTermYears": { "type": "integer" },
+            "LoanPurpose": { "type": "string", "enum": ["Purchase", "Refinance", "Construction"] },
+            "LVR": { "type": "number", "description": "The Loan to Value Ratio as calculated by the lender (e.g., 92.5)." }
+          },
+          "required": ["LoanAmount", "LVR"]
+        },
+        "SecurityProperty": {
+          "type": "object",
+          "description": "Summary of the property being used as security, including the lender's accepted valuation.",
+          "properties": {
+            "PropertyAddress": { "type": "string" },
+            "PropertyType": { "type": "string", "enum": ["House", "Townhouse", "Unit_Apartment", "VacantLand"] },
+            "PrimaryPurpose": { "type": "string", "enum": ["OwnerOccupied", "Investment"] },
+            "ValuationAmount": { "type": "number", "description": "The final property value from the VAL Response." }
+          },
+          "required": ["ValuationAmount"]
+        }
+      },
+      "required": ["RequestHeader", "ApplicantSummary", "FinancialSummary", "LoanDetails", "SecurityProperty"]
+    },
+    "LMIResponse": {
+      "description": "The decision response sent FROM the insurer TO the lender.",
+      "type": ["object", "null"],
+      "properties": {
+        "ResponseHeader": {
+          "type": "object",
+          "properties": {
+            "LMIRequestID": { "type": "string", "description": "The ID from the original request for matching." },
+            "LMIResponseID": { "type": "string", "description": "The insurer's unique ID for this response." },
+            "ResponseDateTime": { "type": "string", "format": "date-time" }
+          },
+          "required": ["LMIRequestID"]
+        },
+        "DecisionOutcome": {
+          "type": "string",
+          "enum": ["Approved", "Declined", "Referred"],
+          "description": "'Referred' means an underwriter needs to manually review."
+        },
+        "PolicyDetails": {
+          "type": ["object", "null"],
+          "description": "Details of the insurance policy if the outcome is 'Approved'.",
+          "properties": {
+            "PolicyNumber": { "type": "string", "description": "The official policy number for the LMI cover." },
+            "PremiumAmount": { "type": "number", "description": "The total cost of the LMI premium." },
+            "PremiumStructure": { "type": "string", "enum": ["Capitalised", "Upfront"], "description": "'Capitalised' means the premium is added to the total loan amount." },
+            "EffectiveDate": { "type": "string", "format": "date" }
+          }
+        },
+        "DeclineReasons": {
+          "type": "array",
+          "description": "A list of reasons if the outcome is 'Declined'.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ReasonCode": { "type": "string" },
+              "Description": { "type": "string", "description": "e.g., 'Applicant's employment stability does not meet insurer's guidelines', 'Property located in an embargoed postcode'." }
+            }
+          }
+        },
+        "ReferralComments": {
+          "type": "string",
+          "description": "Comments from the insurer if the outcome is 'Referred', explaining what additional information or review is needed."
+        }
+      },
+      "required": ["ResponseHeader", "DecisionOutcome"]
+    }
+  }
+}
