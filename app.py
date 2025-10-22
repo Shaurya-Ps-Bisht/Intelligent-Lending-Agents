@@ -12,7 +12,6 @@ from dotenv import load_dotenv
 import os
 import uuid
 
-from main import MortgageAssessmentSystem
 from bedrock_agentcore.runtime import BedrockAgentCoreApp
 from bedrock_agentcore.memory import MemoryClient
 
@@ -55,27 +54,6 @@ def create_agent():
 async def invoke(payload, context):
     """Invoke the mortgage assessment workflow with streaming support."""
     global agent
-    
-    # Set CORS headers for the response
-    cors_origin = os.getenv('CORS_ORIGIN', 'https://main.d19lpzp3c8q1uj.amplifyapp.com')
-    cors_headers = {
-        'Access-Control-Allow-Origin': cors_origin,
-        'Access-Control-Allow-Methods': 'POST, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Amzn-Bedrock-AgentCore-Runtime-Session-Id',
-        'Access-Control-Allow-Credentials': 'true'
-    }
-    
-    # Try to set response headers if context supports it
-    if hasattr(context, 'response_headers'):
-        context.response_headers = cors_headers
-    
-    # Handle OPTIONS request for CORS preflight
-    if payload.get("httpMethod") == "OPTIONS":
-        return {
-            "statusCode": 200,
-            "headers": cors_headers,
-            "body": ""
-        }
     
     user_message = payload["prompt"]
     # actor_id is optional - use default if not provided
